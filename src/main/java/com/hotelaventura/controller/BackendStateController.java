@@ -38,6 +38,16 @@ public class BackendStateController {
 
     private static final DateTimeFormatter DT_FMT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
+    @GetMapping(value = "/health", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<Map<String, Object>> health() {
+        Map<String, Object> status = new LinkedHashMap<>();
+        status.put("status", "UP");
+        status.put("service", "Hotel Aventura Backend");
+        status.put("version", "1.0.0");
+        status.put("timestamp", System.currentTimeMillis());
+        return ResponseEntity.ok(status);
+    }
+
     @GetMapping(value = "/state", produces = MediaType.APPLICATION_JSON_VALUE)
     @Transactional(readOnly = true)
     public ResponseEntity<String> obtenerEstadoDesdePostgres() {
