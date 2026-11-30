@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: hotel-aventura-backend
+    runtime: docker
+    plan: free
+    region: oregon
+    healthCheckPath: /api/realtime/health
+    envVars:
+      - key: PORT
+        value: 8080
