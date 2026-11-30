@@ -1,5 +1,6 @@
 package com.hotelaventura.exception;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -13,6 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 // Capturador general de errores para responder siempre en JSON limpio
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -64,11 +66,12 @@ public class GlobalExceptionHandler {
     // Cualquier otro error no previsto (500)
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleGlobalException(Exception ex, WebRequest request) {
+        log.error("Error no previsto en el servidor: ", ex);
         ErrorResponse error = ErrorResponse.builder()
                 .timestamp(LocalDateTime.now())
                 .status(HttpStatus.INTERNAL_SERVER_ERROR.value())
                 .error("Error Interno")
-                .message("Ocurrio un problema en el servidor. Intentar nuevamente.")
+                .message("Ocurrio un problema en el servidor: " + (ex.getMessage() != null ? ex.getMessage() : "Error no identificado"))
                 .path(request.getDescription(false).replace("uri=", ""))
                 .build();
         return new ResponseEntity<>(error, HttpStatus.INTERNAL_SERVER_ERROR);

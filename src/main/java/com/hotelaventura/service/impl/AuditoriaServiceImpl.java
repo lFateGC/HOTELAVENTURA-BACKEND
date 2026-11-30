@@ -22,13 +22,17 @@ public class AuditoriaServiceImpl implements AuditoriaService {
     @Override
     @Transactional
     public void registrarAccion(String usuario, String accion, String entidad, Long entidadId, String detalle, String ip) {
+        String safeIp = ip;
+        if (safeIp != null && safeIp.length() > 45) {
+            safeIp = safeIp.substring(0, 45);
+        }
         Auditoria audit = Auditoria.builder()
                 .usuario(usuario != null ? usuario : "SYSTEM")
                 .accion(accion)
                 .entidad(entidad)
                 .entidadId(entidadId)
                 .detalle(detalle)
-                .ip(ip)
+                .ip(safeIp)
                 .fechaHora(LocalDateTime.now())
                 .build();
         auditoriaRepository.save(audit);

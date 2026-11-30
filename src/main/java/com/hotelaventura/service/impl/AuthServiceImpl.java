@@ -63,14 +63,18 @@ public class AuthServiceImpl implements AuthService {
         String token = jwtUtil.generarToken(usuario.getUsername(), rolesNombres);
 
         // Registro de auditoria
-        auditoriaService.registrarAccion(
-                usuario.getUsername(),
-                "LOGIN",
-                "Usuario",
-                usuario.getId(),
-                "Ingreso al sistema: " + usuario.getUsername(),
-                ip
-        );
+        try {
+            auditoriaService.registrarAccion(
+                    usuario.getUsername(),
+                    "LOGIN",
+                    "Usuario",
+                    usuario.getId(),
+                    "Ingreso al sistema: " + usuario.getUsername(),
+                    ip
+            );
+        } catch (Exception e) {
+            // No interrumpir el login si falla el guardado secundario de auditoria
+        }
 
         return AuthResponse.builder()
                 .token(token)
