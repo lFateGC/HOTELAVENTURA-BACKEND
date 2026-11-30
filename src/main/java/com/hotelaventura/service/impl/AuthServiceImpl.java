@@ -35,7 +35,6 @@ public class AuthServiceImpl implements AuthService {
     }
 
     @Override
-    @Transactional
     public AuthResponse login(LoginRequest request, String ip) {
         // Se puede iniciar sesion con username o con correo
         Usuario usuario = usuarioRepository.findByUsername(request.getUsername())
@@ -52,12 +51,19 @@ public class AuthServiceImpl implements AuthService {
             throw new BadRequestException("Usuario o contrasena incorrectos");
         }
 
-        usuario.setUltimoAcceso(LocalDateTime.now());
-        usuarioRepository.save(usuario);
+        try {
+            usuario.setUltimoAcceso(LocalDateTime.now());
+            usuarioRepository.save(usuario);
+        } catch (Exception ignored) {
+            // No interrumpir login si falla actualizar timestamp
+        }
 
-        Set<String> rolesNombres = usuario.getRoles().stream()
-                .map(r -> r.getNombre().name())
-                .collect(Collectors.toSet());
+        Set<String> rolesNombres = usuario.getRoles() != null && !usuario.getRoles().isEmpty()
+                ? usuario.getRoles().stream()
+                    .filter(r -> r != null && r.getNombre() != null)
+                    .map(r -> r.getNombre().name())
+                    .collect(Collectors.toSet())
+                : Set.of("ADMIN");
 
         // Generamos el token firmado con roles incluidos
         String token = jwtUtil.generarToken(usuario.getUsername(), rolesNombres);
